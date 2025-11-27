@@ -136,6 +136,27 @@ class Zombie:
         self.loc_no = (self.loc_no + 1) % len(self.patrol_location)
         return BehaviorTree.SUCCESS
 
+
+    def compare_ball_count(self):
+        if self.ball_count >= common.boy.ball_count:
+            return BehaviorTree.SUCCESS
+        else:
+            return BehaviorTree.FAIL
+
+    def run_away_from_boy(self, r=10):
+        self.state = 'Walk'
+
+        if not self.distance_less_than(common.boy.x, common.boy.y, self.x, self.y, r):
+            return BehaviorTree.SUCCESS
+
+        self.dir = math.atan2(self.y - common.boy.y, self.x - common.boy.x)
+
+        distance = game_framework.frame_time * RUN_SPEED_PPS
+        self.x += distance * math.cos(self.dir)
+        self.y += distance * math.sin(self.dir)
+
+        return BehaviorTree.RUNNING
+
     def build_behavior_tree(self):
         a1 = Action('목적지로 이동', self.move_to)
         a2 = Action('랜덤 위치 설정', self.set_random_location)
