@@ -137,22 +137,23 @@ class Zombie:
         return BehaviorTree.SUCCESS
 
     def build_behavior_tree(self):
-        a1 = Action('목적지 설정', self.set_target_location, 1000, 1000)
-        a2 = Action('목적지로 이동', self.move_to)
+        a1 = Action('목적지로 이동', self.move_to)
+        a2 = Action('랜덤 위치 설정', self.set_random_location)
+        wander = Sequence('랜덤 위치로 이동', a2, a1)
 
-        root = move_to_target_location = Sequence('지정된 목적지로 이동', a1, a2)
+        c1 = Condition('가지고 있는 공이 소년 이상인가?', self.compare_ball_count)
+        a3 = Action('소년에게 접근', self.move_to_boy)
+        chase_boy = Sequence('소년을 추적', c1, a3)
 
-        a3 = Action('랜덤 위치 설정', self.set_random_location)
-        root = wander = Sequence('랜덤 위치로 이동', a3, a2)
+        a4 = Action('소년에게서 도망', self.run_away_from_boy)
+        run_away_boy = Sequence('소년에게서 도망가기', a4)
 
-        c1 = Condition('소년이 근처에 있는가?', self.if_boy_nearby, 7)
-        a4 = Action('소년에게 접근', self.move_to_boy)
-        root = chase_boy = Sequence('소년을 추적', c1, a4)
+        c2 = Condition('소년이 근처에 있는가?', self.if_boy_nearby, 7)
+        s1 = Selector('추적 또는 도망', chase_boy, run_away_boy)
 
-        root = chase_or_flee = Selector('추적 또는 배회', chase_boy, wander)
+        chase_or_run_away = Sequence('추적 또는 도망 시도', c2, s1)
 
-        a5 = Action('순찰 위치 가져오기', self.get_patrol_location)
-        #root = patrol = Sequence('순찰', a5, a2)
+        root = chase_or_flee = Selector('추적 또는 배회', chase_or_run_away, wander)
         self.bt = BehaviorTree(root)
 
 
